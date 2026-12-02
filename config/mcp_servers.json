@@ -42,7 +42,7 @@
     },
     "school_outlook": {
       "enabled": true,
-      "approved_by_owner": true,
+      "approved_by_owner": false,
       "approved_on": null,
       "account": "school",
       "source": "https://github.com/Softeria/ms-365-mcp-server (npm: @softeria/ms-365-mcp-server)",
