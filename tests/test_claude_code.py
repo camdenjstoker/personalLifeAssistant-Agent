@@ -64,6 +64,35 @@ def test_hook_applies_the_archive_rule_and_audits_it():
     assert AuditLog(paths().audit_log).read()[-1]["decision"] == "auto_allowed"
 
 
+@pytest.mark.parametrize("args,expected", [
+    ({"path": "@/reports/week-of-2026-11-30.md"}, "allow"),       # @ = the data folder
+    ({"path": "@/todo"}, "allow"),
+    ({"paths": ["@/todo/a.md", "@/schedules/b.md"]}, "allow"),
+    ({"path": ".env"}, "deny"),                                   # the secret file (repo root)
+    ({"path": "@/logs/audit.jsonl"}, "deny"),                     # audit trail
+    ({"path": "@/memory/household.jsonl"}, "deny"),
+    ({"path": "@/reports/../../.env"}, "deny"),                   # traversal
+    ({"paths": ["@/todo/a.md", "config/policy.yaml"]}, "deny"),
+    ({"source": "@/todo/a.md", "destination": "lib/x.md"}, "deny"),
+    ({"path": "C:/Users"}, "deny"),
+    ({}, "allow"),                                                # list_allowed_directories
+])
+def test_files_tools_are_confined_to_the_data_sandbox(args, expected):
+    """Backstop for the filesystem server: Claude Code's Roots can widen what the server
+    itself allows, so the hook rejects any path outside data/{documents,reports,todo,schedules}."""
+    data = str(paths().data)
+
+    def sub(v):
+        return [sub(x) for x in v] if isinstance(v, list) else v.replace("@", data, 1)
+    args = {k: sub(v) for k, v in args.items()}
+    assert _pre("mcp__files__read_text_file", agent_type="weekly-planner", **args) == expected
+
+
+def test_files_server_confines_client_roots():
+    raw = json.loads((paths().config / "mcp_servers.json").read_text(encoding="utf-8"))
+    assert "--confine-roots" in raw["servers"]["files"]["connection"]["args"]
+
+
 def test_unrelated_tools_get_no_opinion():
     assert cc.pre_tool_use({"tool_name": "Read", "tool_input": {}}) is None
     assert cc.pre_tool_use({"tool_name": "mcp__claude_ai_Gmail__search", "tool_input": {}}) is None

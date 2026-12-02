@@ -238,9 +238,10 @@ class LauncherApp:
                              + older[-1].read_text(encoding="utf-8").strip())
             else:
                 parts.append(f"# {title}\nNothing saved for {day} yet — run the Daily briefing.")
-        grades = p.reports / "grades" / f"{day}.md"
-        if grades.exists():
-            parts.append(grades.read_text(encoding="utf-8").strip())
+        for sub in ("grades", "school"):
+            report_md = p.reports / sub / f"{day}.md"
+            if report_md.exists():
+                parts.append(report_md.read_text(encoding="utf-8").strip())
         report = sorted(p.reports.glob("week-of-*.md"))[-1:] if p.reports.exists() else []
         if report:
             parts.append(f"Latest weekly report: {report[0].name}")

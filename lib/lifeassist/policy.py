@@ -15,8 +15,22 @@ def _grade_ledger(args: dict[str, Any]) -> bool:
     return grade_ledger_has(str(args.get("message_id") or ""))
 
 
+def _digest_ledger(args: dict[str, Any]) -> bool:
+    from .tools.school_tools import digest_ledger_has
+    return digest_ledger_has(str(args.get("message_id") or ""))
+
+
 # Named preconditions an auto_allow rule can demand (`requires:`). Unknown names never match.
-_REQUIREMENTS = {"grade_ledger": _grade_ledger}
+_REQUIREMENTS = {"grade_ledger": _grade_ledger, "digest_ledger": _digest_ledger}
+
+
+def _value_ok(value: Any, allowed: Any) -> bool:
+    """An allowed entry is either a literal (compared with ==) or {"each": "<glob>"}:
+    a NON-EMPTY list whose every element matches the glob (e.g. user label ids Label_*)."""
+    if isinstance(allowed, dict) and "each" in allowed:
+        return (isinstance(value, list) and bool(value)
+                and all(isinstance(v, str) and fnmatchcase(v, allowed["each"]) for v in value))
+    return value == allowed
 
 
 class Decision(str, Enum):
@@ -51,7 +65,7 @@ class Policy:
         free = set(rule.get("other_args") or [])
         if any(k not in constrained and k not in free for k in args):
             return False
-        if not all(args.get(k) in allowed for k, allowed in constrained.items()):
+        if not all(any(_value_ok(args.get(k), a) for a in allowed) for k, allowed in constrained.items()):
             return False
         requires = rule.get("requires")
         if requires is None:
