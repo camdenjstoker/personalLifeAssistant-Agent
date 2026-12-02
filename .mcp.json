@@ -1,0 +1,122 @@
+{
+  "mcpServers": {
+    "lifeassist": {
+      "type": "stdio",
+      "command": "uv",
+      "args": [
+        "run",
+        "--project",
+        "${CLAUDE_PROJECT_DIR:-.}",
+        "-q",
+        "lifeassist",
+        "mcp-serve"
+      ]
+    },
+    "gmail": {
+      "type": "stdio",
+      "command": "uv",
+      "args": [
+        "run",
+        "--project",
+        "${CLAUDE_PROJECT_DIR:-.}",
+        "-q",
+        "lifeassist",
+        "mcp-run",
+        "gmail"
+      ]
+    },
+    "gcal": {
+      "type": "stdio",
+      "command": "uv",
+      "args": [
+        "run",
+        "--project",
+        "${CLAUDE_PROJECT_DIR:-.}",
+        "-q",
+        "lifeassist",
+        "mcp-run",
+        "gcal"
+      ]
+    },
+    "school_outlook": {
+      "type": "stdio",
+      "command": "uv",
+      "args": [
+        "run",
+        "--project",
+        "${CLAUDE_PROJECT_DIR:-.}",
+        "-q",
+        "lifeassist",
+        "mcp-run",
+        "school_outlook"
+      ]
+    },
+    "work_outlook": {
+      "type": "stdio",
+      "command": "uv",
+      "args": [
+        "run",
+        "--project",
+        "${CLAUDE_PROJECT_DIR:-.}",
+        "-q",
+        "lifeassist",
+        "mcp-run",
+        "work_outlook"
+      ]
+    },
+    "work_google": {
+      "type": "stdio",
+      "command": "uv",
+      "args": [
+        "run",
+        "--project",
+        "${CLAUDE_PROJECT_DIR:-.}",
+        "-q",
+        "lifeassist",
+        "mcp-run",
+        "work_google"
+      ]
+    },
+    "memory": {
+      "type": "stdio",
+      "command": "uv",
+      "args": [
+        "run",
+        "--project",
+        "${CLAUDE_PROJECT_DIR:-.}",
+        "-q",
+        "lifeassist",
+        "mcp-run",
+        "memory"
+      ]
+    },
+    "files": {
+      "type": "stdio",
+      "command": "uv",
+      "args": [
+        "run",
+        "--project",
+        "${CLAUDE_PROJECT_DIR:-.}",
+        "-q",
+        "lifeassist",
+        "mcp-run",
+        "files"
+      ]
+    },
+    "langsmith": {
+      "type": "http",
+      "url": "https://api.smith.langchain.com/mcp",
+      "headersHelper": "uv run --project \"${CLAUDE_PROJECT_DIR:-.}\" -q lifeassist mcp-headers langsmith"
+    },
+    "langchain_docs": {
+      "type": "http",
+      "url": "https://docs.langchain.com/mcp",
+      "headersHelper": "uv run --project \"${CLAUDE_PROJECT_DIR:-.}\" -q lifeassist mcp-headers langchain_docs"
+    },
+    "context7": {
+      "type": "http",
+      "url": "https://mcp.context7.com/mcp",
+      "headersHelper": "uv run --project \"${CLAUDE_PROJECT_DIR:-.}\" -q lifeassist mcp-headers context7"
+    }
+  }
+}

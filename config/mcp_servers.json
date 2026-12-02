@@ -1,0 +1,184 @@
+{
+  "_comment": "MCP servers the team can use. A server loads ONLY when enabled=true AND approved_by_owner=true (AGENTS.md Rule 5) AND its env vars are set AND its launcher (uvx/npx) is installed. Keys become tool-name prefixes (gmail_*, school_outlook_*, memory_*, ...) that config/policy.yaml grants per agent. ${VAR} values come from .env; ${LIFEASSIST_DATA_DIR}, ${LIFEASSIST_ROOT} and ${LIFEASSIST_SECRETS_DIR} (~/.config/lifeassist, guardian-protected) are built in. ensure_dirs are created before the server starts. login_args: `uv run lifeassist mcp-login <name>` runs the server with these to sign in. After editing, run `uv run lifeassist sync-agents`.",
+  "_accounts": "Three mail accounts, one connection each: PERSONAL = Gmail + Google Calendar (USER_GOOGLE_EMAIL) — the ONLY calendar the team writes to. SCHOOL = BYU-I Microsoft 365 (SCHOOL_MICROSOFT_EMAIL). WORK = whichever of work_outlook (WORK_MICROSOFT_EMAIL) or work_google (WORK_GOOGLE_EMAIL) matches your work account; leave the other's email blank and it stays inactive.",
+  "servers": {
+    "gmail": {
+      "enabled": true,
+      "approved_by_owner": true,
+      "approved_on": "2026-11-30",
+      "account": "personal",
+      "source": "https://github.com/taylorwilsdon/google_workspace_mcp (PyPI: workspace-mcp)",
+      "used_by": ["email_manager"],
+      "_note": "Personal Gmail. Sign-in happens in your browser the first time a tool is used.",
+      "connection": {
+        "transport": "stdio",
+        "command": "uvx",
+        "args": ["workspace-mcp", "--tools", "gmail", "--tool-tier", "extended"],
+        "env": {
+          "GOOGLE_OAUTH_CLIENT_ID": "${GOOGLE_OAUTH_CLIENT_ID}",
+          "GOOGLE_OAUTH_CLIENT_SECRET": "${GOOGLE_OAUTH_CLIENT_SECRET}",
+          "USER_GOOGLE_EMAIL": "${USER_GOOGLE_EMAIL}"
+        }
+      }
+    },
+    "gcal": {
+      "enabled": true,
+      "approved_by_owner": true,
+      "approved_on": "2026-11-30",
+      "account": "personal",
+      "source": "https://github.com/taylorwilsdon/google_workspace_mcp (PyPI: workspace-mcp)",
+      "used_by": ["calendar_manager"],
+      "_note": "Personal Google Calendar — the one calendar the team schedules on.",
+      "connection": {
+        "transport": "stdio",
+        "command": "uvx",
+        "args": ["workspace-mcp", "--tools", "calendar", "--tool-tier", "core"],
+        "env": {
+          "GOOGLE_OAUTH_CLIENT_ID": "${GOOGLE_OAUTH_CLIENT_ID}",
+          "GOOGLE_OAUTH_CLIENT_SECRET": "${GOOGLE_OAUTH_CLIENT_SECRET}",
+          "USER_GOOGLE_EMAIL": "${USER_GOOGLE_EMAIL}"
+        }
+      }
+    },
+    "school_outlook": {
+      "enabled": true,
+      "approved_by_owner": true,
+      "approved_on": null,
+      "account": "school",
+      "source": "https://github.com/Softeria/ms-365-mcp-server (npm: @softeria/ms-365-mcp-server)",
+      "used_by": ["email_manager (mail)", "calendar_manager (calendar, read-only)"],
+      "_note": "BYU-I Microsoft 365 (work/school account → --org-mode). Pinned to SCHOOL_MICROSOFT_EMAIL with its own token cache. Sign in once: uv run lifeassist mcp-login school_outlook. Tool names are hyphenated (school_outlook_send-mail).",
+      "ensure_dirs": ["${LIFEASSIST_SECRETS_DIR}/ms365"],
+      "login_args": ["--login"],
+      "connection": {
+        "transport": "stdio",
+        "command": "npx",
+        "args": ["-y", "@softeria/ms-365-mcp-server", "--org-mode", "--preset", "mail,calendar"],
+        "env": {
+          "MS365_MCP_EXPECTED_USERNAME": "${SCHOOL_MICROSOFT_EMAIL}",
+          "MS365_MCP_TOKEN_CACHE_PATH": "${LIFEASSIST_SECRETS_DIR}/ms365/school-token-cache.json",
+          "MS365_MCP_SELECTED_ACCOUNT_PATH": "${LIFEASSIST_SECRETS_DIR}/ms365/school-selected-account.json"
+        }
+      }
+    },
+    "work_outlook": {
+      "enabled": true,
+      "approved_by_owner": false,
+      "approved_on": null,
+      "account": "work",
+      "source": "https://github.com/Softeria/ms-365-mcp-server (npm: @softeria/ms-365-mcp-server)",
+      "used_by": ["email_manager (mail)", "calendar_manager (calendar, read-only)"],
+      "_note": "Use this one if your WORK email is Microsoft 365 / Outlook. Set WORK_MICROSOFT_EMAIL, then sign in once: uv run lifeassist mcp-login work_outlook. Drop --org-mode if it is a personal outlook.com account.",
+      "ensure_dirs": ["${LIFEASSIST_SECRETS_DIR}/ms365"],
+      "login_args": ["--login"],
+      "connection": {
+        "transport": "stdio",
+        "command": "npx",
+        "args": ["-y", "@softeria/ms-365-mcp-server", "--org-mode", "--preset", "mail,calendar"],
+        "env": {
+          "MS365_MCP_EXPECTED_USERNAME": "${WORK_MICROSOFT_EMAIL}",
+          "MS365_MCP_TOKEN_CACHE_PATH": "${LIFEASSIST_SECRETS_DIR}/ms365/work-token-cache.json",
+          "MS365_MCP_SELECTED_ACCOUNT_PATH": "${LIFEASSIST_SECRETS_DIR}/ms365/work-selected-account.json"
+        }
+      }
+    },
+    "work_google": {
+      "enabled": true,
+      "approved_by_owner": true,
+      "approved_on": null,
+      "account": "work",
+      "source": "https://github.com/taylorwilsdon/google_workspace_mcp (PyPI: workspace-mcp)",
+      "used_by": ["email_manager (Gmail)", "calendar_manager (calendar, read-only)"],
+      "_note": "Use this one if your WORK email is Google (Gmail / Google Workspace). Set WORK_GOOGLE_EMAIL. Sign-in happens in your browser on first use.",
+      "connection": {
+        "transport": "stdio",
+        "command": "uvx",
+        "args": ["workspace-mcp", "--tools", "gmail", "calendar", "--tool-tier", "extended"],
+        "env": {
+          "GOOGLE_OAUTH_CLIENT_ID": "${GOOGLE_OAUTH_CLIENT_ID}",
+          "GOOGLE_OAUTH_CLIENT_SECRET": "${GOOGLE_OAUTH_CLIENT_SECRET}",
+          "USER_GOOGLE_EMAIL": "${WORK_GOOGLE_EMAIL}"
+        }
+      }
+    },
+    "memory": {
+      "enabled": true,
+      "approved_by_owner": true,
+      "approved_on": null,
+      "source": "https://github.com/modelcontextprotocol/servers/tree/main/src/memory (npm: @modelcontextprotocol/server-memory, official MCP reference server)",
+      "used_by": ["email_manager", "calendar_manager", "weekly_planner", "security_officer (read-only)"],
+      "_note": "Household knowledge graph (people by first name, recurring bills by payee, preferences, routines). Stored locally in data/memory/. Needs Node.js 24+.",
+      "ensure_dirs": ["${LIFEASSIST_DATA_DIR}/memory"],
+      "connection": {
+        "transport": "stdio",
+        "command": "npx",
+        "args": ["-y", "@modelcontextprotocol/server-memory"],
+        "env": {
+          "MEMORY_FILE_PATH": "${LIFEASSIST_DATA_DIR}/memory/household.jsonl"
+        }
+      }
+    },
+    "files": {
+      "enabled": true,
+      "approved_by_owner": true,
+      "approved_on": null,
+      "source": "https://github.com/modelcontextprotocol/servers/tree/main/src/filesystem (npm: @modelcontextprotocol/server-filesystem, official MCP reference server)",
+      "used_by": ["weekly_planner", "security_officer (read-only)"],
+      "_note": "Sandboxed to these data/ folders only. data/logs (audit trail) and data/memory are deliberately NOT exposed. Writes are approval-gated in policy.yaml.",
+      "ensure_dirs": [
+        "${LIFEASSIST_DATA_DIR}/documents",
+        "${LIFEASSIST_DATA_DIR}/reports",
+        "${LIFEASSIST_DATA_DIR}/todo",
+        "${LIFEASSIST_DATA_DIR}/schedules"
+      ],
+      "connection": {
+        "transport": "stdio",
+        "command": "npx",
+        "args": [
+          "-y", "@modelcontextprotocol/server-filesystem",
+          "${LIFEASSIST_DATA_DIR}/documents",
+          "${LIFEASSIST_DATA_DIR}/reports",
+          "${LIFEASSIST_DATA_DIR}/todo",
+          "${LIFEASSIST_DATA_DIR}/schedules"
+        ]
+      }
+    },
+    "langsmith": {
+      "enabled": true,
+      "approved_by_owner": false,
+      "approved_on": null,
+      "source": "https://docs.langchain.com/langsmith/langsmith-remote-mcp (LangSmith Remote MCP, hosted by LangChain; replaces the archived langchain-ai/langsmith-mcp-server)",
+      "used_by": ["security_officer (read-only: runs, traces, projects)"],
+      "_note": "Lets security_officer read the team's own LangSmith traces to find errors and bugs. EU accounts: https://eu.api.smith.langchain.com/mcp",
+      "connection": {
+        "transport": "streamable_http",
+        "url": "https://api.smith.langchain.com/mcp",
+        "headers": {"X-Api-Key": "${LANGSMITH_API_KEY}"}
+      }
+    },
+    "langchain_docs": {
+      "enabled": true,
+      "approved_by_owner": true,
+      "approved_on": null,
+      "source": "https://docs.langchain.com/use-these-docs (official hosted 'Docs by LangChain' MCP; replaces the archived langchain-ai/mcpdoc)",
+      "used_by": ["security_officer (diagnosing LangChain/LangGraph bugs)"],
+      "connection": {
+        "transport": "streamable_http",
+        "url": "https://docs.langchain.com/mcp"
+      }
+    },
+    "context7": {
+      "enabled": true,
+      "approved_by_owner": true,
+      "approved_on": null,
+      "source": "https://github.com/upstash/context7 (hosted: https://mcp.context7.com/mcp)",
+      "used_by": ["security_officer (diagnosing library/API bugs)"],
+      "_note": "Queries go to Upstash. Free API key: https://context7.com/dashboard",
+      "connection": {
+        "transport": "streamable_http",
+        "url": "https://mcp.context7.com/mcp",
+        "headers": {"Authorization": "Bearer ${CONTEXT7_API_KEY}"}
+      }
+    }
+  }
+}
