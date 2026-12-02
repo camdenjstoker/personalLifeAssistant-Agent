@@ -1,0 +1,171 @@
+# Permission system for the agent team. Read by lib/lifeassist/policy.py.
+#
+# Every tool call is checked in this order:
+#   1. deny_always   -> refused for every agent (logged as a violation)
+#   2. agent allow   -> if no allow glob matches, refused (logged as a violation)
+#   3. require_approval -> graph pauses (LangGraph interrupt) until the owner says yes/no
+#   4. otherwise     -> allowed, logged
+#
+# MCP tools are prefixed with their server name (e.g. gmail_send_message, outlook_list_mail_messages),
+# so per-server access is granted with globs like "gmail_*".
+#
+# Changing this file changes what the agents may do. Commit it on its own, with a reason.
+
+deny_always:
+  - "*delete_account*"
+  - "*change_password*"
+  - "*share_*"            # never share files/calendars with outsiders
+  - "*permission*"
+  - "*forward*"           # no auto-forwarding mail out of the account
+
+require_approval:
+  - "*send*"
+  - "*reply*"
+  - "*delete*"
+  - "*trash*"
+  - "*unsubscribe*"
+  - "*block_sender*"
+  # Gmail label changes archive (remove INBOX) and trash (add TRASH) mail, so every
+  # label change is approval-gated; so is creating/deleting labels.
+  - "*modify_gmail_message_labels*"
+  - "*manage_gmail_label*"
+  # Calendar writes. "*create*event*" (not "*create_event*") so names like
+  # outlook_create_calendar_event are caught too — tests/test_policy.py pins this.
+  - "*create*event*"
+  - "*update*event*"
+  - "*modify*event*"
+  - "*move*event*"
+  - "*manage*event*"
+  - "*cancel*"
+  - "*accept*"
+  - "*decline*"
+  - "*create*calendar*"   # new calendars (outlook_create-calendar, gcal_create_calendar)
+  - "*update*calendar*"
+  - "*filter*"            # creating Gmail filters / Outlook rules
+  - "*rule*"
+  - "workbook_write_rows" # writes to the family workbook
+  # Filesystem MCP writes (reads/listing are allowed).
+  - "*write_file*"
+  - "*edit_file*"
+  - "*append_file*"
+  - "*move_file*"
+  - "*copy_file*"
+  # LangSmith writes — no agent is granted these today; gated in case one ever is.
+  - "*push_prompt*"
+  - "*create_dataset*"
+  - "*update_examples*"
+  - "*run_experiment*"
+
+# Owner-written exceptions to require_approval. A call runs WITHOUT asking only when the
+# tool, the agent, AND its arguments match exactly (missing argument = null; any argument
+# not listed under args/other_args disqualifies it). Only for reversible actions.
+auto_allow:
+  - rule: "archive old mail (owner, 2026-12-02): removing only the INBOX label is reversible"
+    tool: "*modify_gmail_message_labels"
+    agents: [email_manager]
+    args:
+      remove_label_ids: [["INBOX"]]
+      add_label_ids: [null, []]
+    other_args: [message_id, user_google_email]
+  - rule: "delete grade-update emails (owner, 2026-12-02): trash only a message already recorded in today's grade report"
+    tool: "*modify_gmail_message_labels"
+    agents: [email_manager]
+    args:
+      add_label_ids: [["TRASH"]]
+      remove_label_ids: [null, [], ["INBOX"]]
+    other_args: [message_id, user_google_email]
+    requires: grade_ledger      # message_id must be in data/reports/grades/ (record_grade_update) within 3 days
+
+agents:
+  orchestrator:
+    # Rule 1: delegation only. transfer_to_* handoff tools are added by langgraph-supervisor
+    # and are not routed through the guard. Do NOT add domain tools here.
+    allow:
+      - log_event
+      - read_recent_activity
+
+  # Accounts (config/mcp_servers.json): gmail/gcal = PERSONAL Google; school_outlook = BYU-I
+  # Microsoft 365; work_outlook or work_google = WORK. Microsoft tool names are hyphenated
+  # (school_outlook_list-mail-messages); Google ones use underscores (work_google_search_gmail_messages).
+
+  email_manager:
+    allow:
+      - gmail_*                  # personal Gmail
+      # School/work mail only — those servers also serve calendar tools, which belong
+      # to calendar_manager.
+      - school_outlook_*mail*
+      - school_outlook_*draft*
+      - work_outlook_*mail*
+      - work_outlook_*draft*
+      - work_google_*gmail*
+      - memory_*                 # household knowledge graph (deletes need approval)
+      - canvas_*                 # Canvas assignments due → to-do items (read-only)
+      - record_grade_update      # grade emails → grade report, then trash (owner rule)
+      - read_grade_report
+      - categorize_email
+      - save_daily_todo
+      - read_daily_todo
+      - plan_unsubscribe
+      - today
+
+  calendar_manager:
+    allow:
+      - gcal_*                   # PERSONAL Google Calendar — the only calendar it writes to
+      # School and work calendars are READ-ONLY sources (list/get only — no create,
+      # update, accept, or delete patterns are granted here):
+      - school_outlook_list-*calendar*
+      - school_outlook_get-*calendar*
+      - school_outlook_get-schedule
+      - work_outlook_list-*calendar*
+      - work_outlook_get-*calendar*
+      - work_outlook_get-schedule
+      - work_google_get_event*
+      - work_google_list_calendar*
+      - canvas_*
+      - come_follow_me_week
+      - memory_*
+      - fetch_feed_events
+      - list_feeds
+      - plan_time_blocks
+      - save_schedule
+      - read_daily_todo
+      - today
+
+  weekly_planner:
+    allow:
+      - workbook_*
+      - files_*             # sandboxed to data/{documents,reports,todo,schedules}; writes need approval
+      - memory_*
+      - canvas_*
+      - come_follow_me_week
+      - read_grade_report
+      - read_daily_todo
+      - fetch_feed_events
+      - list_feeds
+      - save_weekly_report
+      - read_recent_activity
+      - today
+
+  security_officer:
+    allow:
+      - read_audit_log
+      - verify_audit_chain
+      - scan_for_violations
+      - raise_alert
+      - list_alerts
+      - today
+      # Read-only views of the team's other state (it may look, never change):
+      - memory_read_graph
+      - memory_search_nodes
+      - memory_open_nodes
+      - files_read*
+      - files_list*
+      - files_search_files
+      - files_get_file_info
+      - files_directory_tree
+      - langsmith_fetch_runs        # the team's own traces: errors, slow runs, loops
+      - langsmith_get_thread_history
+      - langsmith_list_projects
+      # Documentation lookups for diagnosing bugs (no personal data in queries):
+      - langchain_docs_*
+      - context7_*

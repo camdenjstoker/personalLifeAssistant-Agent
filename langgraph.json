@@ -1,0 +1,7 @@
+{
+  "dependencies": ["."],
+  "graphs": {
+    "life_assistant": "./lib/lifeassist/graph.py:studio_graph"
+  },
+  "env": ".env"
+}

@@ -1,0 +1,19 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Life Assistant: open window",
+      "type": "shell",
+      "command": "uv run lifeassist gui",
+      "isBackground": true,
+      "problemMatcher": [],
+      "presentation": { "reveal": "silent", "panel": "dedicated" }
+    },
+    {
+      "label": "Life Assistant: doctor",
+      "type": "shell",
+      "command": "uv run lifeassist doctor",
+      "problemMatcher": []
+    }
+  ]
+}

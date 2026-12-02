@@ -1,0 +1,38 @@
+{
+  "env": {
+    "MCP_TIMEOUT": "90000"
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash|PowerShell|Write|Edit|MultiEdit|Read",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python \"$CLAUDE_PROJECT_DIR/lib/hooks/guardian.py\""
+          }
+        ]
+      },
+      {
+        "matcher": "mcp__.*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "uv run --project \"$CLAUDE_PROJECT_DIR\" -q python \"$CLAUDE_PROJECT_DIR/lib/hooks/team_policy.py\" pre"
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "mcp__.*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "uv run --project \"$CLAUDE_PROJECT_DIR\" -q python \"$CLAUDE_PROJECT_DIR/lib/hooks/team_policy.py\" post"
+          }
+        ]
+      }
+    ]
+  }
+}

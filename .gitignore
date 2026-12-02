@@ -1,0 +1,28 @@
+# secrets
+.env
+.env.*
+!.env.example
+credentials*.json
+client_secret*.json
+token*.json
+*.pem
+*.key
+
+# personal data — never commit (AGENTS.md Rule 4)
+data/
+
+# python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+dist/
+build/
+*.egg-info/
+
+# langgraph dev server
+.langgraph_api/
+
+# claude
+.claude/settings.local.json

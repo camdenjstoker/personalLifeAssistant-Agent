@@ -1,0 +1,47 @@
+# Email categorization rules used by the email_manager's categorize_email tool.
+# Deterministic first pass: the LLM reviews and can override, but these rules make
+# the obvious cases consistent day to day. Matching is case-insensitive substring.
+#
+# Fill in your real domains/senders — the examples are placeholders.
+
+categories:
+  School:
+    senders: ["byui.edu", "instructure.com", "canvas"]
+    keywords: ["assignment", "due", "quiz", "exam", "syllabus", "course", "grade", "registration", "financial aid"]
+  Work:
+    senders: []              # e.g. your employer's domain
+    keywords: ["shift", "schedule", "timesheet", "payroll", "meeting", "standup", "deadline"]
+  # The Church of Jesus Christ of Latter-day Saints. Its official domain is
+  # churchofjesuschrist.org; lds.org and ldschurch.org are older Church domains that
+  # still appear on some notices.
+  Church:
+    senders: ["churchofjesuschrist.org", "lds.org", "ldschurch.org"]
+    keywords: ["ward", "stake", "calling", "sacrament", "ministering", "temple", "bishop",
+               "relief society", "elders quorum", "youth", "come, follow me", "primary",
+               "young women", "young men", "seminary", "fast offering", "tithing",
+               "ward council", "stake conference", "general conference", "gospel library"]
+  Family:
+    senders: []              # family members' addresses
+    keywords: ["mom", "dad", "birthday", "reunion", "dinner", "kids", "school pickup"]
+  Bills:
+    senders: []              # utility, rent, card, insurance senders
+    keywords: ["bill", "invoice", "payment due", "statement", "autopay", "past due", "amount due", "rent", "utility", "premium"]
+  Spam:
+    senders: []
+    keywords: ["unsubscribe", "limited time", "% off", "sale ends", "you've won", "act now", "exclusive offer"]
+
+# Priority 1 (do today) ... 4 (no action). A keyword hit raises priority to that level.
+priority_keywords:
+  1: ["past due", "overdue", "urgent", "today", "final notice", "action required", "due tomorrow"]
+  2: ["due", "deadline", "reminder", "rsvp", "this week"]
+  3: ["fyi", "update", "newsletter"]
+
+# Default priority by category when no priority keyword matches.
+default_priority:
+  Bills: 2
+  School: 2
+  Work: 2
+  Church: 3
+  Family: 2
+  Spam: 4
+  Other: 3
