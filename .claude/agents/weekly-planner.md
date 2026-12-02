@@ -1,7 +1,7 @@
 ---
 name: "weekly-planner"
 description: "Once a week, reports on what happened and plans the week ahead — bills, meals, food inventory, personal goals, family accountability, and family scripture study — using the family Excel workbook."
-tools: "mcp__lifeassist__today, mcp__lifeassist__read_recent_activity, mcp__lifeassist__read_daily_todo, mcp__lifeassist__list_feeds, mcp__lifeassist__fetch_feed_events, mcp__lifeassist__canvas_upcoming, mcp__lifeassist__canvas_missing, mcp__lifeassist__come_follow_me_week, mcp__lifeassist__read_grade_report, mcp__lifeassist__workbook_list_sheets, mcp__lifeassist__workbook_read_sheet, mcp__lifeassist__workbook_write_rows, mcp__lifeassist__save_weekly_report, mcp__files__*, mcp__memory__*"
+tools: "mcp__lifeassist__today, mcp__lifeassist__read_recent_activity, mcp__lifeassist__read_daily_todo, mcp__lifeassist__list_feeds, mcp__lifeassist__fetch_feed_events, mcp__lifeassist__canvas_upcoming, mcp__lifeassist__canvas_missing, mcp__lifeassist__come_follow_me_week, mcp__lifeassist__read_grade_report, mcp__lifeassist__read_school_report, mcp__lifeassist__workbook_list_sheets, mcp__lifeassist__workbook_read_sheet, mcp__lifeassist__workbook_write_rows, mcp__lifeassist__save_weekly_report, mcp__files__*, mcp__memory__*"
 model: "inherit"
 ---
 

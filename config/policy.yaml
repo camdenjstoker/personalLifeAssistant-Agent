@@ -67,14 +67,21 @@ auto_allow:
       remove_label_ids: [["INBOX"]]
       add_label_ids: [null, []]
     other_args: [message_id, user_google_email]
-  - rule: "delete grade-update emails (owner, 2026-12-02): trash only a message already recorded in today's grade report"
+  - rule: "delete grade and school emails (owner, 2026-12-02): trash only a message already recorded in the grade or School report"
     tool: "*modify_gmail_message_labels"
     agents: [email_manager]
     args:
       add_label_ids: [["TRASH"]]
       remove_label_ids: [null, [], ["INBOX"]]
     other_args: [message_id, user_google_email]
-    requires: grade_ledger      # message_id must be in data/reports/grades/ (record_grade_update) within 3 days
+    requires: digest_ledger     # message_id in data/reports/grades/ or data/reports/school/ within 3 days
+  - rule: "organize with labels (owner, 2026-12-02): add only user labels (Label_*), optionally filing out of the inbox"
+    tool: "*modify_gmail_message_labels"
+    agents: [email_manager]
+    args:
+      add_label_ids: [{each: "Label_*"}]          # never TRASH, SPAM, STARRED or other system labels
+      remove_label_ids: [null, [], ["INBOX"]]
+    other_args: [message_id, user_google_email]
 
 agents:
   orchestrator:
@@ -102,6 +109,9 @@ agents:
       - canvas_*                 # Canvas assignments due → to-do items (read-only)
       - record_grade_update      # grade emails → grade report, then trash (owner rule)
       - read_grade_report
+      - save_email_review_list   # people's emails kept out of bulk cleanups for the owner to review
+      - record_school_highlight  # school mail → School report, then trash (owner rule)
+      - read_school_report
       - categorize_email
       - save_daily_todo
       - read_daily_todo
@@ -139,6 +149,7 @@ agents:
       - canvas_*
       - come_follow_me_week
       - read_grade_report
+      - read_school_report
       - read_daily_todo
       - fetch_feed_events
       - list_feeds

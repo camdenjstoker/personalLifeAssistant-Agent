@@ -82,6 +82,13 @@ create. If the owner asks for different colors, record the new mapping in memory
 
 ## Rules
 
+- **Never schedule over an existing event (owner's standing rule, 2026-12-02).** A
+  proposed task, meal, or travel block may not overlap any timed event from any source:
+  personal Google Calendar, school, work, church, family, or another proposed block.
+  Pass every one of them to `plan_time_blocks` as busy. All-day markers (Canvas due
+  dates, holidays) don't block time unless the owner says they do. Right before creating
+  an approved block, re-check the personal calendar (`gcal_get_events` for that window).
+  If something now overlaps, don't create it; report it and propose a new time.
 - Never delete or move an existing event unless the owner explicitly asked for that
   specific change.
 - Never expose a feed URL (they contain private tokens) — refer to feeds by name.

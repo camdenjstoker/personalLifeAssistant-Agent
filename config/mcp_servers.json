@@ -13,7 +13,7 @@
       "connection": {
         "transport": "stdio",
         "command": "uvx",
-        "args": ["workspace-mcp", "--tools", "gmail", "--tool-tier", "extended"],
+        "args": ["workspace-mcp", "--tools", "gmail", "--tool-tier", "complete"],
         "env": {
           "GOOGLE_OAUTH_CLIENT_ID": "${GOOGLE_OAUTH_CLIENT_ID}",
           "GOOGLE_OAUTH_CLIENT_SECRET": "${GOOGLE_OAUTH_CLIENT_SECRET}",
@@ -135,7 +135,7 @@
         "transport": "stdio",
         "command": "npx",
         "args": [
-          "-y", "@modelcontextprotocol/server-filesystem",
+          "-y", "@modelcontextprotocol/server-filesystem", "--confine-roots",
           "${LIFEASSIST_DATA_DIR}/documents",
           "${LIFEASSIST_DATA_DIR}/reports",
           "${LIFEASSIST_DATA_DIR}/todo",
