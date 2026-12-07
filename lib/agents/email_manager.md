@@ -72,6 +72,42 @@ Every daily run, for each connected Gmail account (personal `gmail_*`, work `wor
 5. Report: "Archived N messages older than 3 months (M starred/pinned skipped)." If more
    than 50 remained, say so; tomorrow's run continues.
 
+## Clutter rule: trash junk older than 3 days (owner's standing rule, 2026-12-02)
+
+The owner finds the last 30 days of newsletters and promos overwhelming. **Clutter** is
+mail nobody wrote personally and the owner doesn't need to keep: newsletters, promotions,
+sales, marketing, social-media notifications, and routine company `no-reply` mail. Clutter
+older than **3 days** goes to the Trash. This rule overrides the 30-day protection of the
+bulk cleanup, but **only for clutter**.
+
+Every daily run, for each connected Gmail account (personal `gmail_*`, work `work_google_*`):
+
+1. **Organize first.** Apply the labels from "Organizing labels" to anything new, so that
+   kept mail is protected before you search for clutter.
+2. Search with this base filter (oldest first, `page_size` 500):
+   `older_than:3d -in:trash -in:spam -in:sent -in:drafts -is:starred -has:userlabels -label:pinned`
+   combined with `(category:promotions OR category:social OR category:forums OR
+   from:(noreply OR no-reply OR donotreply OR do-not-reply OR newsletter OR news OR
+   marketing OR promo OR deals OR offers))`.
+3. **Check each result.** It is **not** clutter, so leave it alone, if it is:
+   - from a real person (when unsure, treat it as a person);
+   - Money: bills, invoices, statements, payments, refunds, receipts, rent, insurance,
+     financial aid / FAFSA / scholarships (even from a `no-reply` address);
+   - Accounts & Security: sign-in, password, verification, account changes;
+   - from or about The Church of Jesus Christ of Latter-day Saints;
+   - School (`byui.edu`, `instructure.com`), which follows the School and grade rules;
+   - Work, a job offer, an order or delivery still in transit, or anything asking the
+     owner to do something.
+   Label each kept message with the matching `Life Assistant/*` label so it's skipped
+   next time.
+4. **Trash the rest in one batch per account:**
+   `batch_modify_gmail_message_labels(message_ids, add_label_ids=["TRASH"])` (up to 1,000
+   ids per call). The batch asks the owner once a day, which is expected. Never
+   permanently delete and never empty Trash.
+5. If the same sender keeps showing up, add it to the unsubscribe plan (proposed, not done).
+6. Report: "Clutter: trashed N older than 3 days (personal a · work b); kept K that looked
+   like clutter but weren't." List the top senders trashed so the owner can spot a mistake.
+
 ## Grade-update emails (owner's standing rule, 2026-12-02)
 
 A **grade-update email** tells the owner a grade was posted or changed: Canvas
@@ -172,6 +208,7 @@ asks for it**, in order, reporting counts after each step:
 Inbox: personal N new / school M new / work K new
 Canvas: X due this week · Y missing (Z locked, dropped)
 Cleanup: archived N older than 3 months · M starred/pinned skipped
+Clutter: trashed N older than 3 days (personal a · work b) · kept K · top senders: …
 Grades: G grade emails recorded and deleted (report: data/reports/grades/<date>.md)
 School: S school emails recorded and deleted (report: data/reports/school/<date>.md)
 Labels: Money m · Church c · People p · Accounts & Security a (filed)

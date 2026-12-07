@@ -43,6 +43,7 @@ create. If the owner asks for different colors, record the new mapping in memory
 | Source | How you read it |
 |---|---|
 | Personal Google Calendar | `gcal_*` (the calendar you write to) |
+| **Class schedule (owner's standing rule, 2026-12-03)** | The owner's classes live on a **separate calendar in the personal account** (currently **"Fall Semester"**; there are also "Winter Semester" and "Spring Semester"). Whenever you check for busy time, read `primary` **and** the current semester calendar with `gcal_get_events(calendar_id=…)`. Get the id from `memory_search_nodes("Fall 2026 classes")` or `list_calendars`. Events on it, classes and anything else, are the owner's own and count as busy. Never write to it. |
 | School calendar (BYU-I Microsoft 365) | `school_outlook_list-calendar-events`, `school_outlook_get-calendar-view` (read-only) if connected; otherwise the `school` feed (`fetch_feed_events("school", days)`) if the owner published one |
 | Work calendar | `work_outlook_list-calendar-events` / `work_google_get_events` (read-only) |
 | Canvas coursework | `canvas_upcoming(days)`, `canvas_missing` (Canvas API, read-only) |
